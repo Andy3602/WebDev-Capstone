@@ -1,0 +1,3 @@
+import mongoose from 'mongoose';
+const topic=new mongoose.Schema({name:{type:String,required:true},plannedDate:Date,actualDate:Date,isCovered:{type:Boolean,default:false}},{_id:true}); const unit=new mongoose.Schema({name:{type:String,required:true},topics:[topic]},{_id:true});
+const schema=new mongoose.Schema({subjectName:{type:String,required:true},subjectCode:{type:String,required:true},semester:{type:String,required:true},assignedTeacher:{type:mongoose.Schema.Types.ObjectId,ref:'User'},units:[unit],createdBy:{type:mongoose.Schema.Types.ObjectId,ref:'User'}},{timestamps:true}); export default mongoose.model('Subject',schema);

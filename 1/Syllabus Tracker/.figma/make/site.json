@@ -1,0 +1,10 @@
+{
+  "description": "Track course syllabi, monitor assignments and deadlines, and stay organized throughout the semester with a clear dashboard for students.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}

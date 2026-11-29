@@ -1,0 +1,3 @@
+import jwt from 'jsonwebtoken'; import User from '../models/User.js';
+export const protect=async(req,res,next)=>{try{const token=(req.headers.authorization||'').replace('Bearer ','');if(!token)return res.status(401).json({message:'Authentication required'});req.user=await User.findById(jwt.verify(token,process.env.JWT_SECRET).id);if(!req.user)return res.status(401).json({message:'Session expired'});next()}catch{res.status(401).json({message:'Invalid or expired session'})}};
+export const roles=(...allowed)=>(req,res,next)=>allowed.includes(req.user.role)?next():res.status(403).json({message:'You do not have permission for this action'});

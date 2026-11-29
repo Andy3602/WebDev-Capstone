@@ -1,0 +1,12 @@
+import 'dotenv/config';
+import dns from 'dns';
+import express from 'express'; import cors from 'cors'; import cookieParser from 'cookie-parser'; import mongoose from 'mongoose'; import path from 'path'; import {fileURLToPath} from 'url';
+dns.setServers(['1.1.1.1', '8.8.8.8']);
+import authRoutes from './routes/auth.js'; import subjectRoutes from './routes/subjects.js'; import topicRoutes from './routes/topics.js'; import progressRoutes from './routes/progress.js'; import userRoutes from './routes/users.js';
+const app=express(); app.use(cors({origin:process.env.CLIENT_URL||'http://localhost:5173',credentials:true})); app.use(express.json()); app.use(cookieParser());
+app.get('/api/health',(_,res)=>res.json({ok:true,service:'SyllabusTrack API'})); app.use('/api/auth',authRoutes); app.use('/api/subjects',subjectRoutes); app.use('/api/topics',topicRoutes); app.use('/api/progress',progressRoutes); app.use('/api/users',userRoutes);
+const __dirname=path.dirname(fileURLToPath(import.meta.url)); const frontendDist=path.resolve(__dirname,'../../frontend/dist');
+app.use(express.static(frontendDist)); app.get('*',(req,res,next)=>req.path.startsWith('/api/')?next():res.sendFile(path.join(frontendDist,'index.html')));
+app.use((err,req,res,next)=>{console.error(err);res.status(err.status||500).json({message:err.message||'Server error'})}); const port=process.env.PORT||5000;
+const mongoUrl=process.env.MONGOURL||process.env.MONGODB_URI||'mongodb://127.0.0.1:27017/syllabustrack';
+mongoose.connect(mongoUrl).then(()=>app.listen(port,()=>console.log(`SyllabusTrack API listening on ${port}`))).catch(e=>{console.error('MongoDB connection failed',e.message);process.exit(1)});
